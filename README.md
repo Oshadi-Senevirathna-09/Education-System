@@ -1,6 +1,8 @@
-# Revision Papers Web System (O/L & A/L ICT)
+# Education System — Revision Papers (O/L & A/L ICT)
 
 Full-stack MVP using **React + Express (Node) + SQLite (Prisma)**.
+
+Repository: [Oshadi-Senevirathna-09/Education-System](https://github.com/Oshadi-Senevirathna-09/Education-System)
 
 ## Features
 
@@ -11,8 +13,8 @@ Full-stack MVP using **React + Express (Node) + SQLite (Prisma)**.
   - Download corrected paper when admin uploads it
   - **First submission is free** (one time). After that, each paper requires a **Rs. 2000** purchase marked **PAID** by admin.
 
-- **Admin login (built-in)**
-  - No separate user record; credentials are set in `server/.env`
+- **Admin**
+  - Head admin credentials in `server/.env`; additional admins register and are approved by the head admin
   - Upload paper PDFs (level/subject/unit/title)
   - View student submissions and upload corrected files
   - View purchases and mark them **PAID**
@@ -44,12 +46,11 @@ Frontend runs on `http://localhost:5173` and proxies `/api` + `/uploads` to the 
 
 Edit `server/.env`:
 
-- `ADMIN_USERNAME`, `ADMIN_PASSWORD`
+- `ADMIN_USERNAME`, `ADMIN_PASSWORD` (head admin)
 - `JWT_SECRET`
 - `PAPER_PRICE_LKR` (default 2000)
+- Optional SMTP for admin approval emails: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`
 
 ## Notes (Payments)
 
 This MVP implements the paywall logic in the database (**PENDING** → **PAID**), but does **not** integrate a real payment gateway yet.
-If you want, I can add a real Sri Lanka-friendly payment method next (e.g., bank transfer slip upload + admin verification, or gateway integration if available).
-
