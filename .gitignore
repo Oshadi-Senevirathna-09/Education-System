@@ -1,0 +1,15 @@
+**/node_modules/
+**/dist/
+
+# Backend local data
+server/dev.db
+server/prisma/dev.db
+server/uploads/
+server/.env
+
+# Logs
+*.log
+
+# Local docs (optional)
+*.docx
+

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Login Page</title>
+    <style>
+        /* 1. RESET & BASE STYLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #eef2f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* 2. MAIN CONTAINER */
+        .login-card {
+            width: 1000px;
+            height: 650px;
+            background: white;
+            display: flex;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 3. LEFT SIDE (FORM) */
+        .left-section {
+            flex: 1.2;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .logo {
+            width: 40px;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+            position: absolute;
+            top: -8px;
+            left: 15px;
+            background: white;
+            padding: 0 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            border-color: #1a1a1a;
+        }
+
+        .forgot-pass {
+            text-align: right;
+            display: block;
+            font-size: 13px;
+            color: #1a1a1a;
+            text-decoration: none;
+            margin-bottom: 30px;
+        }
+
+        .btn-signin {
+            width: 100%;
+            padding: 16px;
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-signin:active {
+            transform: scale(0.98);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #bbb;
+            font-size: 12px;
+            position: relative;
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 14px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .signup-text {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .signup-text a {
+            color: #1a1a1a;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        /* 4. RIGHT SIDE (ILLUSTRATION) */
+        .right-section {
+            flex: 1;
+            background: #111;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            position: relative;
+            /* Geometric background pattern */
+            background-image: radial-gradient(circle at 2px 2px, #222 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+
+        .illustration-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        /* Floating Hexagon Background */
+        .hex-bg {
+            width: 220px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .character-img {
+            position: absolute;
+            width: 200px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .floating-shape {
+            position: absolute;
+            width: 30px;
+            animation: float 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .right-section h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .right-section p {
+            font-size: 14px;
+            color: #aaa;
+            max-width: 250px;
+            line-height: 1.6;
+        }
+
+        /* 5. SUCCESS OVERLAY (ANIMATION) */
+        #success-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #111;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .check-hex {
+            width: 100px;
+            height: 110px;
+            background: #00ff88;
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            color: #111;
+            animation: pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .confirmed-text {
+            color: white;
+            margin-top: 20px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div id="success-screen">
+            <div class="check-hex">✓</div>
+            <p class="confirmed-text">Confirmed!</p>
+        </div>
+
+        <div class="left-section">
+            <img src="https://cdn-icons-png.flaticon.com/512/5968/5968204.png" alt="logo" class="logo">
+            <h1>Welcome Back!</h1>
+            <p class="subtitle">Please enter log in details below</p>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" placeholder="Zahra.uix@gmail.com" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" placeholder="••••••••" required>
+                </div>
+
+                <a href="#" class="forgot-pass">Forget password?</a>
+
+                <button type="submit" class="btn-signin">Sign in</button>
+                
+                <div class="divider">or continue</div>
+
+                <button type="button" class="btn-google">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" width="18">
+                    Log in with Google
+                </button>
+            </form>
+
+            <p class="signup-text">Don't have an account? <a href="#">Sign Up</a></p>
+        </div>
+
+        <div class="right-section">
+            <div class="illustration-container">
+                <div class="hex-bg"></div>
+                <img src="https://ouch-cdn2.icons8.com/mO_L69B-J3_fC_Hpx_vEByE8-VInR29h4hK5Y1S-H-k/rs:fit:368:487/czM6Ly9pY29uczgu/b3VjaC1wcm9kLmFz/c2V0cy9zdmcvMzk0/LzliZDM2N2RjLTQ0/YjAtNDk0OC1hZjk2/LWU1MGEwMjk3Njkz/Zi5zdmc.png" class="character-img">
+                
+                <div class="floating-shape" style="top: 10%; left: 10%; color: #00ff88;">▲</div>
+                <div class="floating-shape" style="bottom: 20%; right: 10%; color: #00ff88; animation-delay: 1s;">▲</div>
+            </div>
+            <h2>Manage your Money Anywhere</h2>
+            <p>You can Manage Your Money on the go with Quicken on the web</p>
+        </div>
+    </div>
+
+    <script>
+        // Animation logic to trigger the "Confirmed!" state
+        const form = document.getElementById('loginForm');
+        const successScreen = document.getElementById('success-screen');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            successScreen.style.display = 'flex';
+            
+            // Optional: reset after 3 seconds to show the form again
+            setTimeout(() => {
+                successScreen.style.display = 'none';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

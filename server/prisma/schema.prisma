@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PaperLevel {
+  OL
+  AL
+}
+
+enum PurchaseStatus {
+  PENDING
+  PAID
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  CORRECTED
+}
+
+enum AdminStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id            String       @id @default(cuid())
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  fullName      String
+  email         String       @unique
+  passwordHash  String
+
+  // Business rule: first paper is free (one time).
+  freePaperUsed Boolean      @default(false)
+
+  purchases     Purchase[]
+  submissions   Submission[]
+}
+
+model Paper {
+  id          String       @id @default(cuid())
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  level       PaperLevel
+  subject     String
+  unit        String
+  title       String
+
+  pdfPath     String
+
+  purchases   Purchase[]
+  submissions Submission[]
+
+  @@index([level, subject, unit])
+}
+
+model Purchase {
+  id        String         @id @default(cuid())
+  createdAt DateTime       @default(now())
+
+  userId    String
+  paperId   String
+
+  amountLkr Int
+  status    PurchaseStatus @default(PENDING)
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paper     Paper          @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, paperId])
+  @@index([status])
+}
+
+model Submission {
+  id            String           @id @default(cuid())
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  userId        String
+  paperId       String
+
+  answerPath    String
+  correctedPath String?
+  status        SubmissionStatus @default(SUBMITTED)
+
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paper         Paper            @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, paperId])
+  @@index([status])
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  fullName     String
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+
+  status       AdminStatus @default(PENDING)
+  approvedAt   DateTime?
+  rejectedAt   DateTime?
+}
