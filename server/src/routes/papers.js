@@ -1,9 +1,11 @@
 const express = require("express");
+const fs = require("fs");
 const path = require("path");
 const multer = require("multer");
 const { z } = require("zod");
 const { prisma } = require("../db");
-const { requireAuth, requireAdmin } = require("../auth");
+const { requireAuth, requireAdmin, requireStudent } = require("../auth");
+const { getStudentPaperDownloadAccess } = require("../paperAccess");
 
 const router = express.Router();
 
@@ -32,6 +34,51 @@ router.get("/", requireAuth, async (req, res) => {
     orderBy: { createdAt: "desc" },
   });
   return res.json({ papers });
+});
+
+router.get("/my/downloads", requireAuth, requireStudent, async (req, res) => {
+  const downloads = await prisma.paperDownload.findMany({
+    where: { userId: req.auth.userId },
+    select: { paperId: true, createdAt: true },
+  });
+  return res.json({ downloads });
+});
+
+router.get("/:id/download", requireAuth, async (req, res) => {
+  const paper = await prisma.paper.findUnique({ where: { id: req.params.id } });
+  if (!paper) return res.status(404).json({ error: "Paper not found" });
+
+  const rel = paper.pdfPath.replace(/^\//, "");
+  const abs = path.join(process.cwd(), rel);
+  if (!fs.existsSync(abs)) return res.status(404).json({ error: "File missing" });
+
+  if (req.auth.type === "admin") {
+    return res.download(abs, `${paper.title}.pdf`);
+  }
+
+  if (req.auth.type !== "student")
+    return res.status(403).json({ error: "Forbidden" });
+
+  const userId = req.auth.userId;
+  const access = await getStudentPaperDownloadAccess(userId, paper.id);
+  if (!access.allow)
+    return res.status(403).json({ error: access.reason || "No access" });
+
+  if (access.claimFree) {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { freePaperId: paper.id, freePaperUsed: true },
+    });
+  }
+
+  const alreadyDl = await prisma.paperDownload.findUnique({
+    where: { userId_paperId: { userId, paperId: paper.id } },
+  });
+  if (!alreadyDl) {
+    await prisma.paperDownload.create({ data: { userId, paperId: paper.id } });
+  }
+
+  return res.download(abs, `${paper.title}.pdf`);
 });
 
 router.get("/:id", requireAuth, async (req, res) => {

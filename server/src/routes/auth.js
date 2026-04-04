@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const { z } = require("zod");
 const { prisma } = require("../db");
+const { sendMail } = require("../mail");
 const {
   signAdminToken,
   signHeadAdminToken,
@@ -29,7 +30,7 @@ router.post("/student/register", async (req, res) => {
   const passwordHash = await bcrypt.hash(password, 10);
   const user = await prisma.user.create({
     data: { fullName, email, passwordHash },
-    select: { id: true, fullName: true, email: true, freePaperUsed: true },
+    select: { id: true, fullName: true, email: true, freePaperUsed: true, freePaperId: true },
   });
 
   const token = signUserToken(user);
@@ -59,6 +60,7 @@ router.post("/student/login", async (req, res) => {
       fullName: user.fullName,
       email: user.email,
       freePaperUsed: user.freePaperUsed,
+      freePaperId: user.freePaperId,
     },
   });
 });
@@ -85,7 +87,7 @@ router.post("/admin/login", async (req, res) => {
     const ok = await bcrypt.compare(password, admin.passwordHash);
     if (!ok) return res.status(401).json({ error: "Invalid credentials" });
 
-    const token = signAdminToken();
+    const token = signAdminToken({ adminId: admin.id });
     return res.json({ token });
   }
 
@@ -138,7 +140,7 @@ router.get("/me", requireAuth, async (req, res) => {
 
   const user = await prisma.user.findUnique({
     where: { id: req.auth.userId },
-    select: { id: true, fullName: true, email: true, freePaperUsed: true },
+    select: { id: true, fullName: true, email: true, freePaperUsed: true, freePaperId: true },
   });
   if (!user) return res.status(401).json({ error: "User not found" });
   return res.json({ type: "student", user });
@@ -152,30 +154,6 @@ router.get("/admin/pending", requireAuth, requireHeadAdmin, async (_req, res) =>
   });
   return res.json({ admins: pending });
 });
-
-async function sendEmail({ to, subject, text }) {
-  const nodemailer = require("nodemailer");
-  const host = process.env.SMTP_HOST;
-  const port = process.env.SMTP_PORT ? Number(process.env.SMTP_PORT) : undefined;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
-
-  if (!host || !port || !user || !pass || !from) {
-    // eslint-disable-next-line no-console
-    console.warn("SMTP not configured; skipping email to", to);
-    return;
-  }
-
-  const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-  });
-
-  await transporter.sendMail({ from, to, subject, text });
-}
 
 router.post(
   "/admin/:adminId/approve",
@@ -194,7 +172,7 @@ router.post(
       select: { id: true, email: true, fullName: true, username: true, status: true },
     });
 
-    await sendEmail({
+    await sendMail({
       to: updated.email,
       subject: "Admin account approved",
       text: `Hi ${updated.fullName},\n\nYour admin account (${updated.username}) has been approved. You can now log in to the system.\n\nThank you.`,
@@ -219,7 +197,7 @@ router.post(
       select: { id: true, email: true, fullName: true, username: true, status: true },
     });
 
-    await sendEmail({
+    await sendMail({
       to: updated.email,
       subject: "Admin account rejected",
       text: `Hi ${updated.fullName},\n\nYour admin account request (${updated.username}) was rejected.\n\nIf you believe this is a mistake, please contact the head admin.`,

@@ -13,6 +13,7 @@ type StudentUser = {
   fullName: string;
   email: string;
   freePaperUsed: boolean;
+  freePaperId?: string | null;
 };
 
 type AdminRole = "admin" | "head";

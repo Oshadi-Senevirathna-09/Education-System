@@ -1,0 +1,100 @@
+/* General Layout */
+.landing-page {
+    background-color: #ffffff; /* Pure white background */
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+  }
+  
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 8%;
+  }
+  
+  .logo-text { font-weight: 700; font-size: 1.4rem; margin-left: 5px; }
+  
+  .nav-links a {
+    margin: 0 15px;
+    text-decoration: none;
+    color: #666;
+    font-size: 0.95rem;
+  }
+  
+  .btn-signup {
+    background-color: #3880ff;
+    color: white;
+    padding: 12px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-weight: 600;
+    box-shadow: 0 10px 20px rgba(56, 128, 255, 0.2);
+  }
+  
+  /* Hero Section */
+  .hero {
+    display: flex;
+    justify-content: space-between;
+    padding: 60px 8%;
+    align-items: center;
+  }
+  
+  .world-trusted { color: #f2a68d; font-weight: 600; font-size: 0.8rem; letter-spacing: 1px; }
+  
+  .hero h1 { font-size: 3.5rem; line-height: 1.1; margin: 15px 0; font-weight: 800; }
+  .text-blue { color: #3880ff; }
+  .text-green { color: #2ecc71; }
+  
+  .btn-get-started {
+    display: inline-block;
+    background-color: #3880ff;
+    color: white;
+    padding: 15px 35px;
+    border-radius: 50px;
+    text-decoration: none;
+    margin-top: 25px;
+    box-shadow: 0 8px 15px rgba(56, 128, 255, 0.3);
+  }
+  
+  /* Footer & Admin Path */
+  .footer {
+    margin-top: 100px;
+    padding: 40px 8%;
+    border-top: 1px solid #f0f0f0;
+    background: #fafafa; /* Subtle contrast from main body */
+  }
+  
+  .footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #888;
+  }
+  
+  .footer-links {
+    display: flex;
+    gap: 20px;
+  }
+  
+  .footer-links a {
+    text-decoration: none;
+    color: #888;
+  }
+  
+  .admin-access {
+    font-weight: 700;
+    color: #ccc !important; /* Muted color to keep it discrete */
+    transition: color 0.3s;
+  }
+  
+  .admin-access:hover {
+    color: #3880ff !important;
+  }
+  
+  /* Responsive */
+  @media (max-width: 900px) {
+    .hero { flex-direction: column; text-align: center; }
+    .nav-links { display: none; }
+  }

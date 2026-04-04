@@ -17,6 +17,7 @@ enum PaperLevel {
 
 enum PurchaseStatus {
   PENDING
+  PENDING_CONFIRMATION
   PAID
 }
 
@@ -40,11 +41,16 @@ model User {
   email         String       @unique
   passwordHash  String
 
-  // Business rule: first paper is free (one time).
+  // Legacy: kept in sync when freePaperId is set (first free download consumed).
   freePaperUsed Boolean      @default(false)
+  // Paper the student claimed as their one free download (null = not claimed yet).
+  freePaperId   String?
+  freePaper     Paper?       @relation("FreePaper", fields: [freePaperId], references: [id], onDelete: SetNull)
 
   purchases     Purchase[]
   submissions   Submission[]
+  paperDownloads PaperDownload[]
+  messages      StudentMessage[]
 }
 
 model Paper {
@@ -61,8 +67,21 @@ model Paper {
 
   purchases   Purchase[]
   submissions Submission[]
+  freeForUsers User[]      @relation("FreePaper")
+  downloads   PaperDownload[]
 
   @@index([level, subject, unit])
+}
+
+model PaperDownload {
+  userId    String
+  paperId   String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paper Paper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  @@id([userId, paperId])
 }
 
 model Purchase {
@@ -74,6 +93,11 @@ model Purchase {
 
   amountLkr Int
   status    PurchaseStatus @default(PENDING)
+
+  // Set when student completes dummy (or future) gateway checkout
+  receiptNumber   String?
+  gatewayPaidAt   DateTime?
+  receiptSnapshot String?
 
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   paper     Paper          @relation(fields: [paperId], references: [id], onDelete: Cascade)
@@ -93,6 +117,8 @@ model Submission {
   answerPath    String
   correctedPath String?
   status        SubmissionStatus @default(SUBMITTED)
+  feedbackNote  String?
+  scorePercent  Int?
 
   user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   paper         Paper            @relation(fields: [paperId], references: [id], onDelete: Cascade)
@@ -114,4 +140,22 @@ model Admin {
   status       AdminStatus @default(PENDING)
   approvedAt   DateTime?
   rejectedAt   DateTime?
+
+  messages     StudentMessage[]
+}
+
+model StudentMessage {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+
+  studentId   String
+  adminId     String?
+  fromStudent Boolean
+  body        String
+
+  student User  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  admin   Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, createdAt])
+  @@index([adminId])
 }

@@ -8,10 +8,16 @@ function signUserToken(user) {
   );
 }
 
-function signAdminToken() {
-  return jwt.sign({ type: "admin", role: "admin" }, process.env.JWT_SECRET, {
-    expiresIn: "7d",
-  });
+function signAdminToken(payload = {}) {
+  return jwt.sign(
+    {
+      type: "admin",
+      role: payload.role || "admin",
+      adminId: payload.adminId || null,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "7d" },
+  );
 }
 
 function signHeadAdminToken() {
@@ -38,6 +44,8 @@ function requireStudent(req, res, next) {
   if (!req.auth) return res.status(401).json({ error: "Missing token" });
   if (req.auth.type !== "student")
     return res.status(403).json({ error: "Student only" });
+  if (!req.auth.userId)
+    return res.status(401).json({ error: "Invalid student token" });
   return next();
 }
 
